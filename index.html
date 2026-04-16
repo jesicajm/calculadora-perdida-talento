@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoría de Fuga de Talento · Ubuntu Seguros</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="shortcut icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7;
+  --surface:#FFFFFF;
+  --surface-alt:#F4F3EF;
+  --border:#E8E6E0;
+  --ink:#1C1917;
+  --ink-2:#44403C;
+  --ink-3:#78716C;
+  --ink-4:#A8A29E;
+  --ink-5:#D6D3D1;
+  --red:#DC2626;
+  --red-bg:#FEF2F2;
+  --red-border:#FECACA;
+  --amber:#D97706;
+  --amber-bg:#FFFBEB;
+  --amber-border:#FDE68A;
+  --green:#16A34A;
+  --green-bg:#F0FDF4;
+  --green-border:#BBF7D0;
+  --brand:#E64A19;
+  --brand-bg:rgba(230,74,25,.06);
+  --brand-border:rgba(230,74,25,.18);
+  --brand-dark:#B8371A;
+  --brand-ink:#3D3D3D;
+  --whatsapp:#25D366;
+  --whatsapp-dark:#128C7E;
+  --navy:#1E3A5F;
+  --navy-bg:rgba(30,58,95,.04);
+  --radius:10px;
+  --radius-lg:16px;
+  --radius-xl:24px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 2px 12px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.08);
+  --font-d:'Fraunces',Georgia,serif;
+  --font-b:'Manrope',-apple-system,sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+
+/* ===== NAV ===== */
+.nav{padding:20px 0;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:50;backdrop-filter:blur(8px);background:rgba(255,255,255,.9)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between}
+.logo-box{display:flex;align-items:center;gap:10px}
+.logo-img{height:36px;width:auto}
+.logo-fallback{font-family:var(--font-d);font-size:22px;font-weight:800;color:var(--brand);letter-spacing:-.5px}
+.logo-fallback em{color:var(--brand-ink);font-style:normal}
+.nav-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--whatsapp);color:white;border-radius:99px;font-size:12px;font-weight:700;text-decoration:none;transition:all .2s}
+.nav-cta:hover{background:var(--whatsapp-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,211,102,.3)}
+.nav-cta svg{width:14px;height:14px;fill:currentColor}
+
+/* ===== HERO ===== */
+.hero{padding:56px 0 40px;text-align:center;position:relative}
+.hero::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:120px;height:1px;background:var(--border)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:var(--red-bg);border:1px solid var(--red-border);border-radius:99px;font-size:11px;font-weight:700;color:var(--red);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:var(--font-d);font-size:clamp(28px,4.5vw,44px);line-height:1.15;font-weight:800;margin-bottom:14px}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--brand)}
+.hero-p{font-size:15.5px;color:var(--ink-3);max-width:540px;margin:0 auto 32px;font-weight:400}
+.hero-how{display:flex;justify-content:center;gap:32px;flex-wrap:wrap}
+.hero-step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.hero-step .num{width:26px;height:26px;border-radius:50%;background:var(--brand-bg);border:1px solid var(--brand-border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--brand)}
+
+/* ===== APP ===== */
+.app{padding:40px 0 64px}
+.phase{display:none}
+.phase.active{display:block;animation:fadeUp .5s var(--ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Phase header */
+.ph-head{margin-bottom:24px}
+.ph-tag{font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
+.ph-title{font-family:var(--font-d);font-size:24px;font-weight:700;margin-bottom:4px}
+.ph-desc{font-size:14px;color:var(--ink-3)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+
+/* Exit rows */
+.exit-entry{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px;position:relative;transition:border-color .2s}
+.exit-entry:hover{border-color:var(--ink-4)}
+.exit-num{position:absolute;top:-8px;left:16px;background:var(--brand);color:white;font-size:10px;font-weight:800;padding:2px 10px;border-radius:99px;letter-spacing:1px}
+.exit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Form elements */
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.3px}
+.fg input,.fg select{padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:var(--font-b);color:var(--ink);background:var(--surface-alt);outline:none;transition:border-color .2s,box-shadow .2s}
+.fg input:focus,.fg select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(230,74,25,.1)}
+.fg input::placeholder{color:var(--ink-4)}
+.fg select{cursor:pointer}
+.fg select option{background:white}
+
+/* Reason checkboxes */
+.reason-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.reason-opt{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s;font-size:13px;font-weight:500;color:var(--ink-2)}
+.reason-opt:hover{border-color:var(--ink-4)}
+.reason-opt.selected{background:var(--brand-bg);border-color:var(--brand-border);color:var(--brand-dark);font-weight:700}
+.reason-opt .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink-4);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.reason-opt.selected .dot{border-color:var(--brand);background:var(--brand)}
+.reason-opt.selected .dot::after{content:'✓';color:white;font-size:10px;font-weight:800}
+
+/* Buttons */
+.btn-row{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+.btn{padding:12px 28px;border-radius:var(--radius);font-size:14px;font-weight:700;font-family:var(--font-b);cursor:pointer;transition:all .2s var(--ease);border:none;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn-primary{background:var(--brand);color:white}
+.btn-primary:hover{box-shadow:0 4px 20px rgba(230,74,25,.3);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--ink-3);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface-alt)}
+.btn-add{width:100%;padding:14px;border:2px dashed var(--border);border-radius:var(--radius);background:transparent;font-size:14px;font-weight:600;color:var(--ink-4);cursor:pointer;font-family:var(--font-b);transition:all .2s}
+.btn-add:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-bg)}
+.btn-whatsapp{background:var(--whatsapp);color:white;font-size:15px;padding:14px 32px}
+.btn-whatsapp:hover{background:var(--whatsapp-dark);box-shadow:0 6px 24px rgba(37,211,102,.4);transform:translateY(-1px)}
+.btn-whatsapp svg{width:18px;height:18px;fill:currentColor}
+
+/* ===== RESULTS ===== */
+.results-hero{text-align:center;padding:20px 0 32px}
+.big-number{font-family:var(--font-d);font-size:clamp(40px,7vw,64px);font-weight:800;color:var(--red);line-height:1}
+.big-label{font-size:14px;color:var(--ink-3);margin-top:4px;font-weight:500}
+.sub-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:24px}
+.sub-metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+.sub-metric .val{font-family:var(--font-d);font-size:22px;font-weight:700}
+.sub-metric .lbl{font-size:11px;color:var(--ink-4);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* Pattern section */
+.pattern-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.pattern-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.pattern-header .icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.pattern-header .icon.red{background:var(--red-bg)}
+.pattern-header .icon.amber{background:var(--amber-bg)}
+.pattern-header .icon.navy{background:var(--navy-bg)}
+.pattern-header h3{font-size:15px;font-weight:700}
+.pattern-body{padding:20px 24px}
+.pattern-body p{font-size:14px;color:var(--ink-2);line-height:1.7}
+.pattern-body strong{color:var(--ink)}
+
+/* Bar chart */
+.bar-chart{margin:16px 0}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.bar-label{width:140px;font-size:12px;font-weight:600;color:var(--ink-2);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:28px;background:var(--surface-alt);border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;transition:width 1.2s var(--ease);display:flex;align-items:center;padding-left:10px;font-size:11px;font-weight:700;color:white;min-width:fit-content}
+.bar-fill.red{background:var(--red)}
+.bar-fill.amber{background:var(--amber)}
+.bar-fill.brand{background:var(--brand)}
+.bar-fill.navy{background:var(--navy)}
+.bar-fill.green{background:var(--green)}
+.bar-count{font-size:12px;font-weight:700;color:var(--ink-3);width:30px;text-align:center;flex-shrink:0}
+
+/* Timeline */
+.timeline{margin:16px 0}
+.tl-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.tl-item:last-child{border:none}
+.tl-cost{font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--red);width:110px;flex-shrink:0;text-align:right}
+.tl-info .tl-name{font-weight:700;font-size:14px}
+.tl-info .tl-detail{font-size:12px;color:var(--ink-3)}
+
+/* Verdict */
+.verdict-box{border-radius:var(--radius-lg);padding:28px;margin:24px 0;border-left:4px solid}
+.verdict-box.critical{background:var(--red-bg);border-color:var(--red)}
+.verdict-box.warning{background:var(--amber-bg);border-color:var(--amber)}
+.verdict-box.ok{background:var(--green-bg);border-color:var(--green)}
+.verdict-box h3{font-family:var(--font-d);font-size:20px;margin-bottom:6px}
+.verdict-box p{font-size:14px;color:var(--ink-2);line-height:1.7}
+
+/* Action items - now with complexity indicators */
+.action-block{border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px;background:var(--surface);transition:all .2s}
+.action-block.complex{border-color:var(--brand-border);background:linear-gradient(to right,var(--brand-bg),var(--surface) 40%)}
+.action-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.action-n{width:32px;height:32px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ink-2);flex-shrink:0}
+.action-block.complex .action-n{background:var(--brand);color:white;border-color:var(--brand)}
+.action-title{flex:1}
+.action-title h4{font-size:15px;font-weight:700;margin-bottom:2px;color:var(--ink)}
+.action-complexity{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;letter-spacing:.5px;text-transform:uppercase;margin-top:4px}
+.complexity-diy{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.complexity-needs-help{background:var(--brand-bg);color:var(--brand);border:1px solid var(--brand-border)}
+.action-desc{font-size:13px;color:var(--ink-3);line-height:1.65;margin-left:44px}
+.action-risk{margin-left:44px;margin-top:10px;padding:10px 14px;background:var(--red-bg);border-left:2px solid var(--red);border-radius:0 6px 6px 0;font-size:12.5px;color:var(--ink-2)}
+.action-risk strong{color:var(--red)}
+.action-service{margin-left:44px;margin-top:10px;padding:14px 16px;background:var(--brand-bg);border:1px solid var(--brand-border);border-radius:8px}
+.action-service-title{font-size:11px;font-weight:800;color:var(--brand);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.action-service-body{font-size:13px;color:var(--ink-2);line-height:1.6;margin-bottom:10px}
+.action-service-body strong{color:var(--ink)}
+
+/* Inline WhatsApp CTA */
+.inline-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--whatsapp);color:white;border-radius:99px;font-size:12px;font-weight:700;text-decoration:none;transition:all .2s}
+.inline-cta:hover{background:var(--whatsapp-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,211,102,.3)}
+.inline-cta svg{width:13px;height:13px;fill:currentColor}
+
+/* Pillars section */
+.pillars{background:var(--brand-ink);color:white;border-radius:var(--radius-xl);padding:40px 32px;margin:32px 0;position:relative;overflow:hidden}
+.pillars::before{content:'';position:absolute;top:-80px;right:-80px;width:200px;height:200px;background:radial-gradient(circle,rgba(230,74,25,.2),transparent);pointer-events:none}
+.pillars-tag{font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
+.pillars h3{font-family:var(--font-d);font-size:26px;margin-bottom:8px}
+.pillars>p{font-size:14px;color:rgba(255,255,255,.7);margin-bottom:24px;max-width:500px}
+.pillars-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pillar{padding:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);transition:all .2s}
+.pillar:hover{background:rgba(255,255,255,.07);border-color:rgba(230,74,25,.3)}
+.pillar-icon{width:36px;height:36px;border-radius:8px;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.pillar h4{font-size:14px;font-weight:700;margin-bottom:4px;color:white}
+.pillar p{font-size:12.5px;color:rgba(255,255,255,.65);line-height:1.55}
+
+/* Main CTA */
+.main-cta{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-dark) 100%);color:white;border-radius:var(--radius-xl);padding:44px 32px;text-align:center;margin-top:32px;position:relative;overflow:hidden}
+.main-cta::before{content:'';position:absolute;top:-100px;left:-100px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,.1),transparent);pointer-events:none}
+.main-cta::after{content:'';position:absolute;bottom:-100px;right:-100px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,.08),transparent);pointer-events:none}
+.main-cta-content{position:relative;z-index:1}
+.main-cta h3{font-family:var(--font-d);font-size:28px;margin-bottom:10px;line-height:1.2}
+.main-cta>div>p{font-size:15px;color:rgba(255,255,255,.9);margin-bottom:28px;max-width:480px;margin-left:auto;margin-right:auto}
+.main-cta .btn-whatsapp{background:white;color:var(--brand);font-size:16px;padding:16px 36px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.main-cta .btn-whatsapp:hover{background:white;transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.main-cta-fine{font-size:12px;color:rgba(255,255,255,.7);margin-top:16px}
+
+/* Footer */
+.foot{text-align:center;padding:32px 0;font-size:12px;color:var(--ink-4);border-top:1px solid var(--border);margin-top:32px}
+.foot-contact{font-size:13px;color:var(--ink-3);margin-bottom:6px}
+.foot-contact strong{color:var(--ink-2)}
+
+@media(max-width:640px){
+  .exit-grid,.reason-grid,.sub-metrics,.pillars-grid{grid-template-columns:1fr}
+  .hero-how{flex-direction:column;align-items:center;gap:12px}
+  .bar-label{width:100px;font-size:11px}
+  .tl-cost{width:90px;font-size:15px}
+  .action-desc,.action-risk,.action-service{margin-left:0}
+  .main-cta{padding:32px 20px}
+  .main-cta h3{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <div class="logo-box">
+      <!-- Reemplaza src con la ruta real de logoSinCirculo.png -->
+      <img src="logoSinCirculo.png" alt="Ubuntu Seguros" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span class="logo-fallback" style="display:none">ubuntu<em>seguros</em></span>
+    </div>
+    <a href="#" class="nav-cta" id="navCta">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Hablar con un asesor
+    </a>
+  </div>
+</nav>
+
+<section class="hero">
+<div class="wrap">
+  <div class="pill">Herramienta gratuita</div>
+  <h1>¿Cuánto dinero está perdiendo tu empresa cada vez que <em>alguien se va</em>?</h1>
+  <p class="hero-p">Registra las últimas salidas de tu equipo. Calculamos el costo real, identificamos el patrón oculto detrás de la rotación y te decimos exactamente qué arreglar primero.</p>
+  <div class="hero-how">
+    <div class="hero-step"><div class="num">1</div>Registra las salidas</div>
+    <div class="hero-step"><div class="num">2</div>Ve cuánto te costaron</div>
+    <div class="hero-step"><div class="num">3</div>Descubre el patrón y actúa</div>
+  </div>
+</div>
+</section>
+
+<section class="app">
+<div class="wrap">
+
+<!-- ===== PHASE 1 ===== -->
+<div class="phase active" id="phase1">
+  <div class="ph-head">
+    <div class="ph-tag">Paso 1 de 3</div>
+    <div class="ph-title">Registra las personas que se fueron</div>
+    <div class="ph-desc">Piensa en los últimos 12 meses. ¿Quiénes se fueron? No necesitas nombres reales — usa iniciales o el cargo.</div>
+  </div>
+
+  <div id="exitList"></div>
+  <button class="btn-add" onclick="addExit()">+ Agregar otra salida</button>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="goPhase2()">Calcular el costo real →</button>
+  </div>
+</div>
+
+<!-- ===== PHASE 2 ===== -->
+<div class="phase" id="phase2">
+  <div class="ph-head">
+    <div class="ph-tag">Paso 2 de 3</div>
+    <div class="ph-title">¿Por qué se fueron?</div>
+    <div class="ph-desc">Para cada persona, selecciona la causa principal. Esto revelará el patrón oculto de tu empresa.</div>
+  </div>
+
+  <div id="reasonList"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goPhase(1)">← Atrás</button>
+    <button class="btn btn-primary" onclick="goPhase3()">Ver mi diagnóstico →</button>
+  </div>
+</div>
+
+<!-- ===== PHASE 3 ===== -->
+<div class="phase" id="phase3">
+  <div class="ph-head">
+    <div class="ph-tag">Tu diagnóstico</div>
+    <div class="ph-title">La fuga de talento de tu empresa</div>
+  </div>
+
+  <div class="card">
+    <div class="results-hero">
+      <div class="big-number" id="totalCost">$0</div>
+      <div class="big-label">Costo total estimado de rotación en los últimos 12 meses</div>
+      <div class="sub-metrics">
+        <div class="sub-metric">
+          <div class="val" id="metricExits">0</div>
+          <div class="lbl">Personas perdidas</div>
+        </div>
+        <div class="sub-metric">
+          <div class="val" id="metricAvg">$0</div>
+          <div class="lbl">Costo promedio por salida</div>
+        </div>
+        <div class="sub-metric">
+          <div class="val" id="metricMonths">0</div>
+          <div class="lbl">Meses de salario equivalente</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="icon red">💸</div>
+      <h3>Desglose: ¿en qué se fue ese dinero?</h3>
+    </div>
+    <div class="pattern-body">
+      <div class="timeline" id="costTimeline"></div>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="icon amber">🔍</div>
+      <h3>El patrón oculto: ¿por qué se va tu gente?</h3>
+    </div>
+    <div class="pattern-body">
+      <p style="margin-bottom:12px">Estas son las causas que identificaste. <strong>La barra más larga es la fuga principal de tu empresa.</strong></p>
+      <div class="bar-chart" id="reasonChart"></div>
+    </div>
+  </div>
+
+  <div id="verdictContainer"></div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="icon navy">⚖️</div>
+      <h3>Riesgos que podrías no estar viendo</h3>
+    </div>
+    <div class="pattern-body" id="riskList"></div>
+  </div>
+
+  <!-- Action Plan -->
+  <div class="card">
+    <div class="ph-tag">Plan de acción personalizado</div>
+    <div class="ph-title" style="margin-bottom:4px">Qué hacer para cerrar la fuga</div>
+    <p style="font-size:13px;color:var(--ink-3);margin-bottom:20px">Acciones priorizadas según el patrón detectado. <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;background:var(--green-bg);color:var(--green);border-radius:99px;font-weight:700">DIY</span> las puedes hacer tú solo. <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;background:var(--brand-bg);color:var(--brand);border-radius:99px;font-weight:700">ACOMPAÑAMIENTO</span> requieren un profesional especializado.</p>
+    <div id="actionPlan"></div>
+  </div>
+
+  <!-- Pillars: Así te acompañamos -->
+  <div class="pillars">
+    <div class="pillars-tag">Así acompañamos a empresas como la tuya</div>
+    <h3>Ponemos a las personas en el centro</h3>
+    <p>Identificamos el riesgo, optimizamos el tiempo y promovemos el bienestar como cultura. Construimos entornos laborales sanos donde la prevención es prioridad.</p>
+    <div class="pillars-grid">
+      <div class="pillar">
+        <div class="pillar-icon">👥</div>
+        <h4>Personas</h4>
+        <p>Formación de líderes, desarrollo de habilidades emocionales y resolución de conflictos.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">⏱</div>
+        <h4>Tiempo</h4>
+        <p>Soluciones ágiles adaptadas al ritmo de tu empresa, para que tú puedas enfocarte en lo estratégico.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🛡</div>
+        <h4>Riesgo</h4>
+        <p>SG-SST, baterías psicosociales, comité de convivencia y cumplimiento normativo.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🌿</div>
+        <h4>Bienestar</h4>
+        <p>Estrategias lúdicas, yoga de la risa y actividades que construyen cultura y retención.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main CTA -->
+  <div class="main-cta">
+    <div class="main-cta-content">
+      <h3>Hablemos de cómo implementar tu plan de acción</h3>
+      <p>Agenda 20 minutos con una asesora. Llegas a la conversación con tu diagnóstico ya hecho y salimos con los próximos pasos concretos para tu empresa.</p>
+      <a href="#" class="btn btn-whatsapp" id="mainWspCta">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Agendar por WhatsApp
+      </a>
+      <p class="main-cta-fine">Respuesta en menos de 2 horas en horario laboral · Sin compromiso</p>
+    </div>
+  </div>
+
+</div>
+
+</div>
+</section>
+
+<script>
+// ===== CONFIG =====
+const WHATSAPP_NUMBER = '573053230642';
+
+// ===== DATA =====
+let exits = [];
+let exitCounter = 0;
+let lastDiagnosis = null;
+
+const REASONS = [
+  {id:'salary', label:'💰 Mejor salario afuera', category:'compensation'},
+  {id:'growth', label:'📈 Sin oportunidad de crecer', category:'development'},
+  {id:'boss', label:'😤 Mala relación con el jefe', category:'leadership'},
+  {id:'climate', label:'🌧️ Mal ambiente laboral', category:'culture'},
+  {id:'overload', label:'🔥 Sobrecarga de trabajo', category:'operations'},
+  {id:'flexibility', label:'⏰ Sin flexibilidad horaria', category:'conditions'},
+  {id:'recognition', label:'👻 Falta de reconocimiento', category:'culture'},
+  {id:'personal', label:'🏠 Motivos personales', category:'external'},
+  {id:'better_offer', label:'🏢 Oferta de empresa grande', category:'compensation'},
+  {id:'fired', label:'📋 Decisión de la empresa', category:'performance'},
+];
+
+const COST_FACTORS = {
+  operativo: {label:'Operativo / asistencial', salary:1800000, multiplier:0.5},
+  administrativo: {label:'Administrativo', salary:2800000, multiplier:0.8},
+  tecnico: {label:'Técnico / especialista', salary:3800000, multiplier:1.2},
+  comercial: {label:'Comercial / ventas', salary:3000000, multiplier:1.0},
+  lider: {label:'Líder / coordinador', salary:5500000, multiplier:1.8},
+};
+
+// ===== WhatsApp helpers =====
+function buildWhatsAppLink(message){
+  const encoded = encodeURIComponent(message);
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`;
+}
+
+function updateWhatsAppLinks(){
+  const navMsg = 'Hola, quiero hablar con un asesor de Ubuntu Seguros sobre gestión de personal.';
+  document.getElementById('navCta').href = buildWhatsAppLink(navMsg);
+
+  if(lastDiagnosis){
+    const d = lastDiagnosis;
+    const mainMsg = `Hola, acabo de hacer la Auditoría de Fuga de Talento y quiero hablar con una asesora.
+
+📊 Mi diagnóstico:
+• Personas perdidas: ${d.count}
+• Costo estimado: ${d.formatted}
+• Causa #1: ${d.topReason}
+• Tipo de patrón: ${d.verdictType}
+
+Me interesa saber cómo me pueden acompañar a implementar el plan de acción.`;
+    document.getElementById('mainWspCta').href = buildWhatsAppLink(mainMsg);
+  } else {
+    document.getElementById('mainWspCta').href = buildWhatsAppLink('Hola, quiero hablar con una asesora de Ubuntu Seguros.');
+  }
+}
+
+// ===== PHASE 1: EXITS =====
+function addExit(){
+  exitCounter++;
+  const id = exitCounter;
+  exits.push({id, cargo:'', nivel:'administrativo', meses:0, reason:null});
+
+  const div = document.createElement('div');
+  div.className = 'exit-entry';
+  div.id = 'exit-'+id;
+  div.innerHTML = `
+    <div class="exit-num">SALIDA ${id}</div>
+    <div class="exit-grid" style="margin-top:8px">
+      <div class="fg">
+        <label>Cargo o iniciales</label>
+        <input type="text" placeholder="Ej: Asistente contable" onchange="updateExit(${id},'cargo',this.value)">
+      </div>
+      <div class="fg">
+        <label>Nivel del cargo</label>
+        <select onchange="updateExit(${id},'nivel',this.value)">
+          <option value="operativo">Operativo / asistencial</option>
+          <option value="administrativo" selected>Administrativo</option>
+          <option value="tecnico">Técnico / especialista</option>
+          <option value="comercial">Comercial / ventas</option>
+          <option value="lider">Líder / coordinador</option>
+        </select>
+      </div>
+    </div>
+    <div class="exit-grid" style="margin-top:8px">
+      <div class="fg">
+        <label>Meses que llevaba en la empresa</label>
+        <input type="number" placeholder="Ej: 8" min="0" onchange="updateExit(${id},'meses',+this.value)">
+      </div>
+      <div class="fg">
+        <label>Tipo de salida</label>
+        <select onchange="updateExit(${id},'tipo',this.value)">
+          <option value="renuncia">Renuncia voluntaria</option>
+          <option value="despido">Despido</option>
+          <option value="mutuo">Mutuo acuerdo</option>
+          <option value="contrato">Fin de contrato</option>
+        </select>
+      </div>
+    </div>
+  `;
+  document.getElementById('exitList').appendChild(div);
+}
+
+function updateExit(id, field, val){
+  const ex = exits.find(e => e.id === id);
+  if(ex) ex[field] = val;
+}
+
+addExit(); addExit();
+updateWhatsAppLinks();
+
+// ===== PHASE 2: REASONS =====
+function goPhase2(){
+  const valid = exits.filter(e => e.cargo || e.nivel);
+  if(valid.length < 1){ alert('Agrega al menos una salida con el cargo.'); return; }
+
+  const container = document.getElementById('reasonList');
+  container.innerHTML = '';
+
+  exits.forEach(ex => {
+    if(!ex.cargo && !ex.nivel) return;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <p style="font-weight:700;font-size:15px;margin-bottom:4px">${ex.cargo || COST_FACTORS[ex.nivel].label} <span style="color:var(--ink-4);font-weight:400;font-size:13px">· ${ex.meses || '?'} meses</span></p>
+      <p style="font-size:13px;color:var(--ink-3);margin-bottom:8px">¿Cuál fue la causa principal de esta salida?</p>
+      <div class="reason-grid" id="reasons-${ex.id}">
+        ${REASONS.map(r => `
+          <div class="reason-opt" onclick="selectReason(${ex.id},'${r.id}',this)">
+            <div class="dot"></div>
+            <span>${r.label}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  goPhase(2);
+}
+
+function selectReason(exitId, reasonId, el){
+  const container = el.parentElement;
+  container.querySelectorAll('.reason-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const ex = exits.find(e => e.id === exitId);
+  if(ex) ex.reason = reasonId;
+}
+
+// ===== PHASE 3: RESULTS =====
+function goPhase3(){
+  const withReasons = exits.filter(e => e.reason);
+  if(withReasons.length < 1){ alert('Selecciona la causa de al menos una salida.'); return; }
+
+  let totalCost = 0;
+  const costDetails = [];
+
+  exits.forEach(ex => {
+    if(!ex.reason) return;
+    const f = COST_FACTORS[ex.nivel] || COST_FACTORS.administrativo;
+    const baseSalary = f.salary;
+
+    const recruiting = baseSalary * 0.5;
+    const training = baseSalary * f.multiplier * 0.6;
+    const productivity = baseSalary * 1.5;
+    const admin = baseSalary * 0.2;
+    const total = recruiting + training + productivity + admin;
+
+    totalCost += total;
+    costDetails.push({
+      name: ex.cargo || f.label,
+      nivel: ex.nivel,
+      meses: ex.meses,
+      reason: ex.reason,
+      cost: total,
+      breakdown: {recruiting, training, productivity, admin}
+    });
+  });
+
+  animateNumber('totalCost', totalCost);
+  document.getElementById('metricExits').textContent = costDetails.length;
+
+  const avg = totalCost / costDetails.length;
+  document.getElementById('metricAvg').textContent = formatCOP(avg);
+
+  const avgSalary = costDetails.reduce((s,d) => s + COST_FACTORS[d.nivel].salary, 0) / costDetails.length;
+  document.getElementById('metricMonths').textContent = (totalCost / avgSalary).toFixed(1);
+
+  // Cost timeline
+  const tl = document.getElementById('costTimeline');
+  tl.innerHTML = costDetails
+    .sort((a,b) => b.cost - a.cost)
+    .map(d => `
+      <div class="tl-item">
+        <div class="tl-cost">${formatCOP(d.cost)}</div>
+        <div class="tl-info">
+          <div class="tl-name">${d.name}</div>
+          <div class="tl-detail">
+            Reclutamiento ${formatCOP(d.breakdown.recruiting)} · Capacitación ${formatCOP(d.breakdown.training)} · Productividad perdida ${formatCOP(d.breakdown.productivity)} · Administrativo ${formatCOP(d.breakdown.admin)}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+  // Reason chart
+  const reasonCounts = {};
+  costDetails.forEach(d => {
+    const r = REASONS.find(r => r.id === d.reason);
+    if(!r) return;
+    reasonCounts[r.id] = reasonCounts[r.id] || {label: r.label, count:0, category: r.category};
+    reasonCounts[r.id].count++;
+  });
+
+  const sorted = Object.values(reasonCounts).sort((a,b) => b.count - a.count);
+  const maxCount = sorted[0]?.count || 1;
+  const colors = ['red','amber','brand','navy','green'];
+
+  document.getElementById('reasonChart').innerHTML = sorted.map((r, i) => `
+    <div class="bar-row">
+      <div class="bar-label">${r.label.replace(/^.+\s/,'')}</div>
+      <div class="bar-track">
+        <div class="bar-fill ${colors[i % colors.length]}" style="width:${(r.count/maxCount*100)}%">${r.count}</div>
+      </div>
+      <div class="bar-count">${((r.count/costDetails.length)*100).toFixed(0)}%</div>
+    </div>
+  `).join('');
+
+  // Verdict
+  const topReason = sorted[0];
+  const topCategory = topReason?.category;
+  let verdictLevel, verdictTitle, verdictText, verdictType;
+
+  const concentration = topReason ? (topReason.count / costDetails.length) : 0;
+
+  if(concentration >= 0.5){
+    verdictLevel = 'critical';
+    verdictType = 'Fuga concentrada';
+    verdictTitle = `🚨 Tienes una fuga concentrada: "${topReason.label.replace(/^.+\s/,'')}"`;
+    verdictText = `El ${(concentration*100).toFixed(0)}% de las salidas comparten la misma causa. Esto no es mala suerte — es un problema sistémico que se puede arreglar. Si no se atiende, la próxima persona en irse probablemente lo hará por la misma razón. <strong>Costo proyectado si no actúas: ${formatCOP(totalCost * 1.5)} adicionales en los próximos 12 meses.</strong>`;
+  } else if(costDetails.length >= 4){
+    verdictLevel = 'warning';
+    verdictType = 'Múltiples frentes';
+    verdictTitle = '⚠️ Múltiples causas activas: la rotación es dispersa';
+    verdictText = `No hay una sola causa dominante, lo que indica varios frentes abiertos simultáneamente. Esto es común en empresas sin procesos formales de gestión de personas. La buena noticia: con 2-3 acciones correctas puedes reducir la rotación hasta en un 40%.`;
+  } else {
+    verdictLevel = 'ok';
+    verdictType = 'Rotación contenida';
+    verdictTitle = '✅ Rotación contenida, pero hay margen de mejora';
+    verdictText = `Pocas salidas y causas variadas. Aprovecha este momento estable para implementar las prácticas que eviten que la rotación escale cuando la empresa crezca.`;
+  }
+
+  document.getElementById('verdictContainer').innerHTML = `
+    <div class="verdict-box ${verdictLevel}">
+      <h3>${verdictTitle}</h3>
+      <p>${verdictText}</p>
+    </div>
+  `;
+
+  // Save diagnosis for WhatsApp
+  lastDiagnosis = {
+    count: costDetails.length,
+    formatted: formatCOP(totalCost),
+    topReason: topReason?.label.replace(/^.+\s/,'') || 'Varias causas',
+    verdictType
+  };
+
+  // Risks — removed UGPP, focused on actual legal/operational risks relevant to turnover
+  const risks = [];
+  if(costDetails.some(d => d.reason === 'boss' || d.reason === 'climate')){
+    risks.push(`<p style="margin-bottom:12px"><strong>⚖️ Riesgo de demanda por acoso laboral (Ley 1010 de 2006):</strong> Cuando las salidas se concentran alrededor de un jefe o del clima laboral, existe riesgo real de que uno de los que se fueron (o se quedan) presente una queja formal. El Comité de Convivencia Laboral es obligatorio en empresas de más de 10 empleados, y su ausencia o mal funcionamiento debilita cualquier defensa.</p>`);
+  }
+  if(costDetails.some(d => d.reason === 'overload')){
+    risks.push(`<p style="margin-bottom:12px"><strong>🏥 Riesgo de enfermedad laboral por estrés:</strong> La sobrecarga sostenida es factor de riesgo psicosocial reconocido por la Resolución 2646 de 2008. Si un empleado es diagnosticado con estrés laboral y no tienes batería psicosocial aplicada ni evidencia de gestión preventiva, la ARL puede repetir contra la empresa.</p>`);
+  }
+  if(costDetails.some(d => d.reason === 'salary' || d.reason === 'better_offer') && concentration >= 0.4){
+    risks.push(`<p style="margin-bottom:12px"><strong>📉 Riesgo operativo por fuga de conocimiento:</strong> Cuando la gente se va por mejores ofertas, se llevan el conocimiento crítico que no está documentado. En PyMEs de 10-50 empleados, esto puede paralizar operaciones completas y afectar relaciones con clientes clave.</p>`);
+  }
+  if(costDetails.some(d => d.reason === 'fired')){
+    risks.push(`<p style="margin-bottom:12px"><strong>⚠️ Riesgo de demanda laboral por despido:</strong> Los despidos sin debido proceso documentado (llamados de atención, descargos conforme al Art. 115 CST) pueden resultar en indemnizaciones obligatorias, reintegro con pago de salarios caídos, e incluso en procesos por despido discriminatorio.</p>`);
+  }
+  if(risks.length === 0){
+    risks.push(`<p><strong>✅ Riesgo legal moderado:</strong> No se detectan patrones que sugieran riesgo legal inmediato. Sin embargo, documenta siempre las salidas, sus razones y los procesos seguidos como medida preventiva.</p>`);
+  }
+  document.getElementById('riskList').innerHTML = risks.join('');
+
+  // Action plan — aligned with Ubuntu services
+  const actions = buildActionPlan(topCategory, costDetails);
+  document.getElementById('actionPlan').innerHTML = actions.map((a,i) => renderAction(a, i+1)).join('');
+
+  updateWhatsAppLinks();
+  goPhase(3);
+}
+
+function renderAction(a, n){
+  const complexClass = a.type === 'complex' ? 'complex' : '';
+  const badge = a.type === 'complex'
+    ? '<span class="action-complexity complexity-needs-help">🤝 Acompañamiento</span>'
+    : '<span class="action-complexity complexity-diy">✅ Puedes hacerlo solo</span>';
+
+  const serviceBlock = a.service ? `
+    <div class="action-service">
+      <div class="action-service-title">🎯 Cómo te acompañamos</div>
+      <div class="action-service-body">${a.service}</div>
+      <a href="${buildWhatsAppLink(a.wspMessage)}" class="inline-cta">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Hablar con una asesora
+      </a>
+    </div>` : '';
+
+  const riskBlock = a.risk ? `<div class="action-risk"><strong>⚠️ Si se hace mal:</strong> ${a.risk}</div>` : '';
+
+  return `
+    <div class="action-block ${complexClass}">
+      <div class="action-head">
+        <div class="action-n">${n}</div>
+        <div class="action-title">
+          <h4>${a.t}</h4>
+          ${badge}
+        </div>
+      </div>
+      <div class="action-desc">${a.p}</div>
+      ${riskBlock}
+      ${serviceBlock}
+    </div>
+  `;
+}
+
+function buildActionPlan(category, details){
+  const actions = [];
+
+  // === LEADERSHIP (boss) ===
+  if(category === 'leadership'){
+    actions.push({
+      type: 'complex',
+      t: 'Formar a tus líderes en gestión humana',
+      p: `Si tus mejores personas se van por el jefe directo, el problema no es la persona que se fue — es el líder que se queda. Los líderes de PyMEs suelen ser promovidos por competencia técnica, no por habilidades de liderazgo. Sin formación, repetirán el patrón con cada nuevo empleado.`,
+      risk: `Una mala conversación con un líder sin preparación puede escalar a queja formal, denuncia por acoso (Ley 1010) o renuncia en cadena del equipo bajo su cargo.`,
+      service: `Nuestro programa de <strong>Formación de Líderes</strong> trabaja sobre una pirámide de 4 niveles: habilidades emocionales, liderazgo, trabajo en equipo y resolución de conflictos. Diseñado específicamente para líderes de PyMEs que no tienen background en gestión humana.`,
+      wspMessage: `Hola, hice la Auditoría de Fuga de Talento y detecté que mi principal causa de rotación es la relación con los jefes. Quiero información sobre el programa de Formación de Líderes de Ubuntu Seguros.`
+    });
+    actions.push({
+      type: 'complex',
+      t: 'Activar el Comité de Convivencia Laboral (CCL)',
+      p: `El CCL es obligatorio para empresas de más de 10 empleados. Si ya lo tienes pero "solo existe en papel", no te sirve. Un CCL activo previene demandas por acoso y funciona como sistema de alerta temprana de conflictos.`,
+      risk: `Un CCL inexistente o inactivo te deja sin defensa ante una eventual denuncia por acoso laboral (Ley 1010 de 2006). Las sanciones del Ministerio del Trabajo por incumplimiento van desde 1 hasta 5000 SMMLV.`,
+      service: `Te acompañamos en la <strong>estructuración del CCL</strong>: roles y responsabilidades, manejo de quejas por acoso laboral, y capacitación al comité en Ley 1010 para que funcione de verdad, no solo para cumplir el requisito.`,
+      wspMessage: `Hola, necesito ayuda con el Comité de Convivencia Laboral de mi empresa. Hice la Auditoría de Fuga de Talento y detecté riesgo en esta área.`
+    });
+    actions.push({
+      type: 'diy',
+      t: 'Implementa reuniones 1 a 1 quincenales',
+      p: `Cada jefe con cada persona de su equipo. 15 minutos. Tres preguntas: ¿cómo vas? ¿qué necesitas? ¿algo te incomoda? Sube la retención hasta un 25% y detecta problemas antes de que exploten.`
+    });
+  }
+
+  // === CULTURE (climate, recognition) ===
+  else if(category === 'culture'){
+    actions.push({
+      type: 'complex',
+      t: 'Aplicar la batería de riesgo psicosocial',
+      p: `El clima laboral deteriorado tiene causas medibles. La batería de riesgo psicosocial (obligatoria según Resolución 2646 de 2008) te da un diagnóstico técnico de qué está pasando: carga mental, relaciones laborales, liderazgo, condiciones del trabajo. Sin este diagnóstico técnico, estás adivinando.`,
+      risk: `Una encuesta de clima mal diseñada o mal aplicada genera expectativas que no se cumplen y acelera la rotación. Además, si tienes un caso de estrés laboral diagnosticado y no has aplicado la batería, la ARL puede cobrarte los costos del tratamiento.`,
+      service: `Aplicamos la <strong>Batería de Riesgo Psicosocial</strong> con psicólogo especialista en SST, bajo los lineamientos del Ministerio de Salud. Incluye informe de resultados, análisis y recomendaciones específicas para tu empresa.`,
+      wspMessage: `Hola, hice la Auditoría de Fuga de Talento y detecté que el clima laboral es una causa importante de rotación. Necesito información sobre la Batería de Riesgo Psicosocial.`
+    });
+    actions.push({
+      type: 'complex',
+      t: 'Diseñar un programa de bienestar con intención',
+      p: `Las actividades de bienestar no son lujos, son herramientas de retención. Pero hacerlas de forma improvisada desperdicia presupuesto. Un programa bien diseñado crea cultura, fortalece equipos y mejora la percepción de marca empleadora.`,
+      service: `Tenemos un portafolio completo de <strong>estrategias lúdicas y actividades de bienestar</strong>: yoga de la risa, pausas activas con dispositivos ergonómicos, juegos como Cazadores de Riesgos y Dominó del Conocimiento, convenios empresariales para exámenes médicos. Todo diseñado para PyMEs.`,
+      wspMessage: `Hola, quiero información sobre el programa de bienestar y estrategias lúdicas de Ubuntu Seguros. Hice la Auditoría de Fuga de Talento.`
+    });
+    actions.push({
+      type: 'diy',
+      t: 'Crear un ritual semanal de reconocimiento',
+      p: `Un mensaje grupal cada viernes reconociendo un logro específico de alguien. El reconocimiento público cuesta $0 y es la segunda causa de retención después del salario.`
+    });
+  }
+
+  // === COMPENSATION (salary, better_offer) ===
+  else if(category === 'compensation'){
+    actions.push({
+      type: 'complex',
+      t: 'Diseñar un plan de beneficios complementarios',
+      p: `Si no puedes competir con salarios de empresas grandes, compite con beneficios que las grandes no personalizan: pólizas colectivas de vida, salud complementaria, protección crediticia, plan exequial. Para el empleado, estos beneficios valen más que un aumento nominal. Para la empresa, son deducibles y generan lealtad real.`,
+      service: `Como intermediaria de seguros respaldada por SURA, diseñamos <strong>planes de beneficios complementarios a la medida</strong>: pólizas colectivas de vida, salud, accidentes personales, exequiales, crédito protegido e inversión protegida. Te mostramos cuánto te cuesta vs. cuánto reduce tu rotación.`,
+      wspMessage: `Hola, hice la Auditoría de Fuga de Talento y detecté que pierdo gente por salario. Quiero información sobre planes de beneficios complementarios para retener talento.`
+    });
+    actions.push({
+      type: 'complex',
+      t: 'Análisis de brecha pensional para tu personal clave',
+      p: `A tus líderes y personas clave no los retienes con 200 mil pesos más. Los retienes cuidando su futuro. El análisis de brecha pensional es una conversación que tus competidores rara vez tienen con sus empleados clave, y es una razón poderosa para quedarse.`,
+      service: `Hacemos <strong>análisis de brecha pensional para personal directivo</strong> con acompañamiento de SURA. Un regalo poderoso de retención: muestra al empleado el panorama real de su pensión y cómo la empresa puede ayudarlo a cerrar la brecha.`,
+      wspMessage: `Hola, me interesa el análisis de brecha pensional para el personal clave de mi empresa. Hice la Auditoría de Fuga de Talento.`
+    });
+    actions.push({
+      type: 'diy',
+      t: 'Haz benchmark salarial de tus 3 cargos críticos',
+      p: `Compara contra ofertas actuales en Computrabajo y El Empleo. Si estás más de 15% por debajo del mercado, prioriza ajustar esos cargos antes que aplicar un aumento generalizado.`
+    });
+  }
+
+  // === OPERATIONS (overload) ===
+  else if(category === 'operations'){
+    actions.push({
+      type: 'complex',
+      t: 'Aplicar batería de riesgo psicosocial por sobrecarga',
+      p: `La sobrecarga sostenida no es un problema de "organizarse mejor" — es un factor de riesgo psicosocial reconocido legalmente. Sin aplicar la batería, no tienes diagnóstico técnico, no tienes plan de intervención y no tienes defensa si alguien se enferma.`,
+      risk: `Si un empleado desarrolla estrés laboral diagnosticado y la empresa no tiene batería aplicada ni evidencia de gestión preventiva, la ARL puede repetir el costo del tratamiento contra la empresa. Una sola enfermedad laboral calificada puede costar más de $50 millones.`,
+      service: `Aplicamos la <strong>Batería de Riesgo Psicosocial</strong> con psicólogo especialista, y te acompañamos en el plan de intervención posterior. Incluye profesiograma actualizado que define las condiciones reales de cada cargo.`,
+      wspMessage: `Hola, hice la Auditoría de Fuga de Talento y mi principal causa de rotación es la sobrecarga de trabajo. Necesito información sobre la Batería de Riesgo Psicosocial.`
+    });
+    actions.push({
+      type: 'complex',
+      t: 'Actualizar el profesiograma de la empresa',
+      p: `El profesiograma define qué aptitudes físicas y mentales requiere cada cargo. Sin profesiograma actualizado, estás asignando cargas sin base técnica. Es también requisito del SG-SST.`,
+      service: `Acompañamos la <strong>actualización del profesiograma</strong> con profesional especializado, para que las cargas asignadas tengan base técnica y estés al día con el SG-SST.`,
+      wspMessage: `Hola, necesito actualizar el profesiograma de mi empresa. Hice la Auditoría de Fuga de Talento.`
+    });
+    actions.push({
+      type: 'diy',
+      t: 'Audita la carga real durante una semana',
+      p: `Pide a cada persona que registre sus tareas durante 7 días. Vas a descubrir que el 20% de las personas cargan el 80% del trabajo. Redistribuye antes de que se vayan los que más hacen.`
+    });
+  }
+
+  // === DEVELOPMENT (growth) ===
+  else if(category === 'development'){
+    actions.push({
+      type: 'complex',
+      t: 'Diseñar rutas de crecimiento con formación de líderes',
+      p: `"Crecer" no significa solo ascender — significa desarrollar habilidades que hagan a la persona más valiosa. Un programa de formación de líderes le dice a tu equipo: "la empresa invierte en ti". Eso retiene más que cualquier promesa de ascenso.`,
+      service: `Nuestro programa de <strong>Formación de Líderes</strong> (habilidades emocionales, liderazgo, trabajo en equipo, resolución de conflictos) es también una herramienta de retención poderosa: el empleado ve que la empresa lo está preparando para más.`,
+      wspMessage: `Hola, mi gente se va por falta de oportunidades de crecimiento. Quiero información sobre Formación de Líderes de Ubuntu Seguros.`
+    });
+    actions.push({
+      type: 'diy',
+      t: 'Define rutas de crecimiento por escrito para tus 3 cargos clave',
+      p: `No necesitas un plan de carrera corporativo. Solo responde: "si esta persona hace bien su trabajo 18 meses, ¿a qué puede aspirar?" Comparte la respuesta con cada persona en su 1 a 1. Si la respuesta es "a nada", ahí está tu fuga.`
+    });
+  }
+
+  // === DEFAULT (mixed, personal, fired, flexibility) ===
+  else {
+    actions.push({
+      type: 'complex',
+      t: 'Diagnóstico profundo de gestión humana',
+      p: `Cuando las causas de rotación son variadas, el problema no es táctico — es estructural. Te falta un sistema integral de gestión de personas que conecte SG-SST, formación, bienestar y retención. Empezar por partes rara vez funciona.`,
+      service: `Hacemos un <strong>diagnóstico integral de gestión humana</strong>: SG-SST, riesgo psicosocial, estado del CCL y COPASST, plan de beneficios actual, y te proponemos un plan priorizado de intervención a 6-12 meses.`,
+      wspMessage: `Hola, hice la Auditoría de Fuga de Talento y detecté múltiples causas de rotación. Quiero un diagnóstico integral de gestión humana para mi empresa.`
+    });
+    actions.push({
+      type: 'complex',
+      t: 'Revisar el cumplimiento del SG-SST',
+      p: `Muchas salidas escondidas (fatiga, estrés, accidentes menores no reportados) tienen raíz en un SG-SST débil. Sin un SG-SST funcional, no tienes sistema de alerta temprana.`,
+      service: `Ofrecemos <strong>asesoría y auditoría del SG-SST</strong>: estructura del sistema, política, IPVER, procedimientos, COPASST funcional, requisitos legales, contratistas. Con acompañamiento de profesional SST certificado.`,
+      wspMessage: `Hola, necesito revisar el estado de mi SG-SST. Hice la Auditoría de Fuga de Talento.`
+    });
+    actions.push({
+      type: 'diy',
+      t: 'Implementa la entrevista de salida desde hoy',
+      p: `Cada vez que alguien renuncie, 20 minutos de conversación: ¿por qué te vas? ¿qué hubiéramos podido hacer? ¿cómo era tu relación con tu jefe? ¿recomendarías esta empresa? Archiva las respuestas y revísalas cada trimestre.`
+    });
+  }
+
+  return actions.slice(0, 4);
+}
+
+// ===== NAVIGATION =====
+function goPhase(n){
+  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+  document.getElementById('phase'+n).classList.add('active');
+  window.scrollTo({top: document.querySelector('.app').offsetTop - 20, behavior:'smooth'});
+}
+
+// ===== HELPERS =====
+function formatCOP(n){
+  if(n >= 1e9) return '$'+( n/1e9).toFixed(1)+'MM';
+  if(n >= 1e6) return '$'+(n/1e6).toFixed(1)+'M';
+  if(n >= 1e3) return '$'+Math.round(n/1e3)+'K';
+  return '$'+Math.round(n).toLocaleString('es-CO');
+}
+
+function animateNumber(elId, target){
+  const el = document.getElementById(elId);
+  let current = 0;
+  const step = target / 60;
+  const interval = setInterval(() => {
+    current += step;
+    if(current >= target){ current = target; clearInterval(interval); }
+    el.textContent = formatCOP(current);
+  }, 25);
+}
+</script>
+
+</body>
+</html>
